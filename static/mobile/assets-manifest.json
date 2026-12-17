@@ -1,0 +1,21 @@
+{
+  "publicPath": "https://dev.affineassets.com/",
+  "js": [
+    "js/runtime.b4f34d34.js",
+    "js/npm-rxjs.14449197.js",
+    "js/i18n.83c5caa0.js",
+    "js/i18n-langs.i18n-completenesses.9e698e53.js",
+    "js/npm-blocksuite.912c9df9.js",
+    "js/npm-react.d249c215.js",
+    "js/npm-jotai.ff53f772.js",
+    "js/npm-emotion.d7fbc82f.js",
+    "js/vendor.093f01de.js",
+    "js/index.20fee203.js"
+  ],
+  "css": [
+    "styles.fcd3cfa5.css",
+    "vendor.a41a696d.css"
+  ],
+  "gitHash": "49d40e1c0",
+  "description": "There can be more than Notion and Miro. AFFiNE is a next-gen knowledge base that brings planning, sorting and creating all together."
+}

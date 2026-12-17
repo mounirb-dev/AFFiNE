@@ -1,0 +1,2 @@
+"use strict";(globalThis.rspackChunk_affine_monorepo=globalThis.rspackChunk_affine_monorepo||[]).push([[6105],{61780(a){a.exports=JSON.parse('{"ar":100,"ca":83,"da":3,"de":93,"el-GR":82,"en":100,"es-AR":83,"es-CL":84,"es":82,"fa":82,"fr":100,"hi":10,"hu":100,"it":83,"ja":100,"kk":89,"ko":83,"nb-NO":35,"pl":84,"pt-BR":82,"ru":84,"sv-SE":82,"tr":99,"uk":82,"ur":89,"zh-Hans":100,"zh-Hant":99}')}}]);
+//# sourceMappingURL=i18n-langs.i18n-completenesses.9e698e53.js.map

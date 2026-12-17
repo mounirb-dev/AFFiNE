@@ -1,0 +1,2 @@
+"use strict";(globalThis.rspackChunk_affine_monorepo=globalThis.rspackChunk_affine_monorepo||[]).push([[1958],{45717(o,e,r){r.r(e);var s=r(74848),n=r(86090),a=r(38618);r.d(e,{},{Component:()=>{let o=(0,n.Zp)();return(0,s.jsx)(a.V,{onClose:()=>{Promise.resolve(o("/")).catch(console.error)}})}})}}]);
+//# sourceMappingURL=1958.f8d01da9.js.map
