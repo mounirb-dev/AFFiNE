@@ -6,7 +6,7 @@ x-affine: &affine
     REDIS_SERVER_HOST: affine-redis
     DATABASE_URL: postgresql://affine@affine-postgres:5432/affine
     AFFINE_INDEXER_ENABLED: 'false'
-    AFFINE_SERVER_EXTERNAL_URL: ${AFFINE_SERVER_EXTERNAL_URL:-https://notas.servidor.dpdns.org}
+    AFFINE_SERVER_EXTERNAL_URL: https://notas.servidor.dpdns.org
   volumes:
     - affine-storage:/root/.affine/storage
     - affine-config:/root/.affine/config
