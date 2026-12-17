@@ -6,11 +6,17 @@ on:
   push:
     branches:
       - canary
+    paths-ignore:
+      - '**.md'
+      - 'packages/frontend/apps/electron*/**'
+      - 'packages/frontend/apps/ios/**'
+      - 'packages/frontend/apps/android/**'
   workflow_dispatch:
 
 concurrency:
   group: deploy-build
-  cancel-in-progress: true
+  # let the running build finish; only the newest push waits behind it
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -30,18 +36,34 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      - uses: actions/cache@v4
+        with:
+          path: ~/.yarn/berry/cache
+          key: yarn-${{ hashFiles('yarn.lock') }}
+          restore-keys: yarn-
+
+      - uses: actions/cache@v4
+        id: native
+        with:
+          path: packages/backend/native/server-native.x64.node
+          key: native-${{ hashFiles('.docker/litepod/Dockerfile') }}
+
       - name: Install dependencies
         run: |
           corepack enable
           yarn install --immutable --mode=skip-build
 
       - name: Take the native module from the base image
+        if: steps.native.outputs.cache-hit != 'true'
         run: |
           image=$(awk '/^FROM /{print $2}' .docker/litepod/Dockerfile)
           id=$(docker create "$image")
           docker cp "$id":/app/dist/server-native.x64.node packages/backend/native/
           docker rm "$id"
-          cd packages/backend/native
+
+      - name: Fill in the other architectures for the bundler
+        working-directory: packages/backend/native
+        run: |
           cp server-native.x64.node server-native.arm64.node
           cp server-native.x64.node server-native.armv7.node
 
@@ -49,8 +71,10 @@ jobs:
         run: |
           (cd packages/frontend/templates && node build-edgeless.mjs && node build-stickers.mjs)
           yarn affine bundle -p @affine/server
-          yarn affine @affine/web build
-          yarn affine @affine/mobile build
+          yarn affine @affine/web build & web=$!
+          yarn affine @affine/mobile build & mobile=$!
+          wait $web
+          wait $mobile
 
       - name: Publish the deploy branch
         env:
