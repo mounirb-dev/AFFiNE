@@ -4,7 +4,13 @@
 # The image is built from the `deploy` branch, see .github/workflows/deploy-build.yml
 services:
   notas-web:
-    build: https://github.com/mounirb-dev/AFFiNE.git#deploy
+    build:
+      context: .
+      # keep the base image in step with .docker/litepod/Dockerfile
+      dockerfile_inline: |
+        FROM ghcr.io/toeverything/affine@sha256:5a2bb88a071f5aaf716e1c29a7c2327a891ece4ae7d5ed4a4a975ece4e69c0e3
+        ADD https://github.com/mounirb-dev/AFFiNE/archive/refs/heads/deploy.tar.gz /tmp/deploy.tar.gz
+        RUN tar -xzf /tmp/deploy.tar.gz -C /tmp && cp /tmp/AFFiNE-deploy/main.js /app/dist/main.js && cp -r /tmp/AFFiNE-deploy/static/. /app/static/ && rm -rf /tmp/deploy.tar.gz /tmp/AFFiNE-deploy
     restart: unless-stopped
     expose:
       - '3010'
