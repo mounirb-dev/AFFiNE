@@ -1,16 +1,12 @@
 # Paste this file into a Litepod Compose application (not a Git deploy): Litepod
 # then recreates the containers on redeploy and keeps the volumes, while Git
 # Compose deploys refuse to replace a service that has volumes.
-# The image is built from the `deploy` branch, see .github/workflows/deploy-build.yml
+# A new container downloads our build from the `deploy` branch over the official
+# image, so a redeploy updates the app. See .github/workflows/deploy-build.yml
 services:
   notas-web:
-    build:
-      context: .
-      # keep the base image in step with .docker/litepod/Dockerfile
-      dockerfile_inline: |
-        FROM ghcr.io/toeverything/affine@sha256:5a2bb88a071f5aaf716e1c29a7c2327a891ece4ae7d5ed4a4a975ece4e69c0e3
-        ADD https://github.com/mounirb-dev/AFFiNE/archive/refs/heads/deploy.tar.gz /tmp/deploy.tar.gz
-        RUN tar -xzf /tmp/deploy.tar.gz -C /tmp && cp /tmp/AFFiNE-deploy/main.js /app/dist/main.js && cp -r /tmp/AFFiNE-deploy/static/. /app/static/ && rm -rf /tmp/deploy.tar.gz /tmp/AFFiNE-deploy
+    # keep in step with .docker/litepod/Dockerfile
+    image: ghcr.io/toeverything/affine@sha256:5a2bb88a071f5aaf716e1c29a7c2327a891ece4ae7d5ed4a4a975ece4e69c0e3
     restart: unless-stopped
     expose:
       - '3010'
@@ -27,6 +23,14 @@ services:
       - -c
       - |
         set -e
+        if [ ! -f /app/.deployed ]; then
+          node -e 'fetch("https://github.com/mounirb-dev/AFFiNE/archive/refs/heads/deploy.tar.gz").then(async r=>{if(!r.ok)process.exit(1);require("fs").writeFileSync("/tmp/deploy.tar.gz",Buffer.from(await r.arrayBuffer()))})'
+          tar -xzf /tmp/deploy.tar.gz -C /tmp
+          cp /tmp/AFFiNE-deploy/main.js /app/dist/main.js
+          cp -r /tmp/AFFiNE-deploy/static/. /app/static/
+          rm -rf /tmp/deploy.tar.gz /tmp/AFFiNE-deploy
+          touch /app/.deployed
+        fi
         until node -e 'require("net").connect(5432,"notas-db").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1))'; do sleep 2; done
         until node -e 'require("net").connect(6379,"notas-cache").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1))'; do sleep 2; done
         [ -f /root/.affine/config/config.json ] || echo '{"copilot":{"enabled":true}}' > /root/.affine/config/config.json
