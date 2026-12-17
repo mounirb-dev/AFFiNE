@@ -1,40 +1,35 @@
 # Deployed from the `deploy` branch, see .github/workflows/deploy-build.yml
 # Service names are prefixed so they cannot clash with other apps' services.
-x-affine: &affine
-  build: .
-  environment:
-    REDIS_SERVER_HOST: affine-redis
-    DATABASE_URL: postgresql://affine@affine-postgres:5432/affine
-    AFFINE_INDEXER_ENABLED: 'false'
-    AFFINE_SERVER_EXTERNAL_URL: https://notas.servidor.dpdns.org
-  volumes:
-    - affine-storage:/root/.affine/storage
-    - affine-config:/root/.affine/config
-
 services:
   affine:
-    <<: *affine
+    build: .
     restart: unless-stopped
     expose:
       - '3010'
-    depends_on:
-      affine-migration:
-        condition: service_completed_successfully
-
-  affine-migration:
-    <<: *affine
-    # MCP is part of Copilot, so enable it on the first run
+    environment:
+      REDIS_SERVER_HOST: affine-redis
+      DATABASE_URL: postgresql://affine@affine-postgres:5432/affine
+      AFFINE_INDEXER_ENABLED: 'false'
+      AFFINE_SERVER_EXTERNAL_URL: https://notas.servidor.dpdns.org
+    # The host does not honour depends_on conditions, so this one container
+    # waits for the databases, migrates and only then serves.
+    # MCP is part of Copilot, so it is enabled on the first run.
     command:
       - sh
       - -c
       - |
+        set -e
+        until node -e 'require("net").connect(5432,"affine-postgres").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1))'; do sleep 2; done
+        until node -e 'require("net").connect(6379,"affine-redis").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1))'; do sleep 2; done
         [ -f /root/.affine/config/config.json ] || echo '{"copilot":{"enabled":true}}' > /root/.affine/config/config.json
         node ./scripts/self-host-predeploy.js
+        exec node ./dist/main.js
+    volumes:
+      - affine-storage:/root/.affine/storage
+      - affine-config:/root/.affine/config
     depends_on:
-      affine-postgres:
-        condition: service_healthy
-      affine-redis:
-        condition: service_healthy
+      - affine-postgres
+      - affine-redis
 
   affine-postgres:
     image: pgvector/pgvector:pg16
@@ -46,20 +41,10 @@ services:
       POSTGRES_HOST_AUTH_METHOD: trust
     volumes:
       - affine-pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'affine', '-d', 'affine']
-      interval: 10s
-      timeout: 5s
-      retries: 10
 
   affine-redis:
     image: redis:7
     restart: unless-stopped
-    healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
-      interval: 10s
-      timeout: 5s
-      retries: 10
 
 volumes:
   affine-storage:
