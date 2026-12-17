@@ -4,6 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { McpAccessMode } from '@prisma/client';
 
 import { Cache, CryptoHelper, URLHelper } from '../../../base';
+import { DocReader } from '../../../core/doc';
 import { PermissionAccess } from '../../../core/permission';
 import { Models } from '../../../models';
 import { McpCredentialService } from './credential';
@@ -74,6 +75,7 @@ export class McpOAuthService {
     private readonly url: URLHelper,
     private readonly ac: PermissionAccess,
     private readonly models: Models,
+    private readonly docReader: DocReader,
     private readonly credentials: McpCredentialService
   ) {}
 
@@ -146,11 +148,15 @@ export class McpOAuthService {
 
   async describe(userId: string, request: AuthorizeRequest) {
     const { client, workspaceId } = await this.validate(userId, request);
+    // the name column is filled lazily, so read it through the workspace doc
     const workspace = await this.models.workspace.get(workspaceId);
+    const name =
+      workspace?.name ??
+      (await this.docReader.getWorkspaceContent(workspaceId))?.name;
     return {
       clientName: client.name,
       redirectUri: request.redirectUri,
-      workspaceName: workspace?.name ?? workspaceId,
+      workspaceName: name || workspaceId,
       readWriteAvailable: this.readWriteAvailable,
     };
   }
