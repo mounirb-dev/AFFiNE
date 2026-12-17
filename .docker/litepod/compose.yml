@@ -47,7 +47,7 @@ services:
     volumes:
       - affine-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD', 'pg_isready', '-U', 'affine', '-d', 'affine']
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'affine', '-d', 'affine']
       interval: 10s
       timeout: 5s
       retries: 10
