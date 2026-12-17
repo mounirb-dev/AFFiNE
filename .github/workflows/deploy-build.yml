@@ -87,10 +87,13 @@ jobs:
           cp -r packages/frontend/apps/mobile/dist/. "$out/static/mobile/"
           cp .docker/litepod/Dockerfile .docker/litepod/compose.yml "$out/"
           find "$out" -name '*.map' -delete
+          # the web builds ship a .gitignore with `*.js`, which would drop every script from the branch
+          find "$out" -name '.gitignore' -delete
           cd "$out"
           git init -q -b deploy
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
+          git add -A -f
+          test "$(git ls-files | wc -l)" -eq "$(find . -type f -not -path './.git/*' | wc -l)"
           git commit -q -m "build: $GITHUB_SHA"
           git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" deploy
