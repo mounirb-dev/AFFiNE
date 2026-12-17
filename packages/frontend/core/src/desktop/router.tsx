@@ -155,6 +155,11 @@ export const topLevelRoutes = [
           import(/* webpackChunkName: "auth" */ './pages/auth/magic-link'),
       },
       {
+        path: '/oauth/authorize',
+        lazy: () =>
+          import(/* webpackChunkName: "auth" */ './pages/auth/mcp-authorize'),
+      },
+      {
         path: '/oauth/login',
         lazy: () =>
           import(/* webpackChunkName: "auth" */ './pages/auth/oauth-login'),

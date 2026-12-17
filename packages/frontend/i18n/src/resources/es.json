@@ -2164,5 +2164,15 @@
   "error.COMMENT_NOT_FOUND": "Comentario no encontrado.",
   "error.REPLY_NOT_FOUND": "Respuesta no encontrada.",
   "error.COMMENT_ATTACHMENT_NOT_FOUND": "Adjunto de comentario no encontrado.",
-  "error.COMMENT_ATTACHMENT_QUOTA_EXCEEDED": "Has excedido tu cuota de tamaño de archivo adjunto de comentario."
+  "error.COMMENT_ATTACHMENT_QUOTA_EXCEEDED": "Has excedido tu cuota de tamaño de archivo adjunto de comentario.",
+  "com.affine.integration.mcp-server.oauth.title": "URL del servidor",
+  "com.affine.integration.mcp-server.oauth.description": "Añade esta URL a tu cliente MCP. Se abrirá una página para autorizar el acceso, sin API key.",
+  "com.affine.integration.mcp-server.oauth.copy": "Copiar URL",
+  "com.affine.integration.mcp-server.oauth.copied": "URL copiada",
+  "com.affine.mcp-oauth.title": "Autorizar acceso MCP",
+  "com.affine.mcp-oauth.description": "{{client}} quiere acceder al espacio de trabajo «{{workspace}}» con tu cuenta.",
+  "com.affine.mcp-oauth.redirect": "Volverás a {{url}}",
+  "com.affine.mcp-oauth.read-write": "Permitir crear y editar documentos",
+  "com.affine.mcp-oauth.allow": "Permitir",
+  "com.affine.mcp-oauth.deny": "Denegar"
 }

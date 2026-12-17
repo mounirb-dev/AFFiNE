@@ -16,6 +16,8 @@ import { CopilotController } from './controller';
 import { CopilotFeatureGuard, CopilotFeatureService } from './feature';
 import { WorkspaceMcpController } from './mcp/controller';
 import { McpCredentialService } from './mcp/credential';
+import { McpOAuthService } from './mcp/oauth';
+import { McpOAuthController } from './mcp/oauth-controller';
 import { McpCredentialResolver } from './mcp/resolver';
 import {
   COPILOT_API_PROVIDERS,
@@ -82,11 +84,12 @@ export class CopilotApiModule {}
     CopilotFeatureModule,
     CopilotApiModule,
   ],
-  providers: [McpCredentialService, McpCredentialResolver],
+  providers: [McpCredentialService, McpCredentialResolver, McpOAuthService],
   controllers: [
     CopilotAttachmentController,
     CopilotController,
     WorkspaceMcpController,
+    McpOAuthController,
   ],
 })
 export class CopilotModule {}

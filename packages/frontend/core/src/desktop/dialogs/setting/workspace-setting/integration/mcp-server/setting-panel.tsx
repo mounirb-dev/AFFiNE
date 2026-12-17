@@ -92,6 +92,15 @@ export const McpServerSettingPanel = () => {
     );
   }, [revealed, serverService.server.baseUrl, workspaceId]);
 
+  const endpoint = `${serverService.server.baseUrl}/api/workspaces/${workspaceId}/mcp`;
+
+  const copyEndpoint = useAsyncCallback(async () => {
+    await navigator.clipboard.writeText(endpoint);
+    notify.success({
+      title: t['com.affine.integration.mcp-server.oauth.copied'](),
+    });
+  }, [endpoint, t]);
+
   const create = useAsyncCallback(
     async (name: string, accessMode: McpAccessMode, expirationDays: number) => {
       try {
@@ -178,6 +187,22 @@ export const McpServerSettingPanel = () => {
         desc={t['com.affine.integration.mcp-server.desc']()}
       />
 
+      <section className={styles.panel}>
+        <div className={styles.panelHeader}>
+          <div>
+            <div className={styles.title}>
+              {t['com.affine.integration.mcp-server.oauth.title']()}
+            </div>
+            <div className={styles.description}>
+              {t['com.affine.integration.mcp-server.oauth.description']()}
+            </div>
+          </div>
+          <Button onClick={copyEndpoint}>
+            {t['com.affine.integration.mcp-server.oauth.copy']()}
+          </Button>
+        </div>
+        <pre className={styles.preArea}>{endpoint}</pre>
+      </section>
       <section className={styles.panel}>
         <div className={styles.panelHeader}>
           <div>

@@ -18,6 +18,7 @@ import { Public } from '../../../core/auth';
 import { extractTokenFromHeader } from '../../../core/auth/input';
 import { CopilotEnabled } from '../feature';
 import { McpCredentialService } from './credential';
+import { McpOAuthService } from './oauth';
 import { WorkspaceMcpProvider, type WorkspaceMcpServer } from './provider';
 
 type JsonRpcId = string | number | null;
@@ -54,7 +55,8 @@ export class WorkspaceMcpController {
 
   constructor(
     private readonly provider: WorkspaceMcpProvider,
-    private readonly credentials: McpCredentialService
+    private readonly credentials: McpCredentialService,
+    private readonly oauth: McpOAuthService
   ) {}
 
   @Get('/')
@@ -131,6 +133,13 @@ export class WorkspaceMcpController {
       res.status(HttpStatus.OK).json(isBatch ? responses : responses[0]);
     } catch (error) {
       if (error instanceof HttpException) {
+        if (error.getStatus() === HttpStatus.UNAUTHORIZED) {
+          // lets MCP clients discover the OAuth flow (RFC 9728)
+          res.setHeader(
+            'WWW-Authenticate',
+            `Bearer resource_metadata="${this.oauth.resourceMetadataUrl(workspaceId)}"`
+          );
+        }
         res
           .status(error.getStatus())
           .json(this.errorResponse(null, -32000, 'Authentication failed'));

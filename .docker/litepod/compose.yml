@@ -1,0 +1,67 @@
+# Deployed from the `deploy` branch, see .github/workflows/deploy-build.yml
+# Service names are prefixed so they cannot clash with other apps' services.
+x-affine: &affine
+  build: .
+  environment:
+    REDIS_SERVER_HOST: affine-redis
+    DATABASE_URL: postgresql://affine@affine-postgres:5432/affine
+    AFFINE_INDEXER_ENABLED: 'false'
+    AFFINE_SERVER_EXTERNAL_URL: ${AFFINE_SERVER_EXTERNAL_URL:-https://affine.servidor.dpdns.org}
+  volumes:
+    - affine-storage:/root/.affine/storage
+    - affine-config:/root/.affine/config
+
+services:
+  affine:
+    <<: *affine
+    restart: unless-stopped
+    expose:
+      - '3010'
+    depends_on:
+      affine-migration:
+        condition: service_completed_successfully
+
+  affine-migration:
+    <<: *affine
+    # MCP is part of Copilot, so enable it on the first run
+    command:
+      - sh
+      - -c
+      - |
+        [ -f /root/.affine/config/config.json ] || echo '{"copilot":{"enabled":true}}' > /root/.affine/config/config.json
+        node ./scripts/self-host-predeploy.js
+    depends_on:
+      affine-postgres:
+        condition: service_healthy
+      affine-redis:
+        condition: service_healthy
+
+  affine-postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    # no published ports: only reachable from this compose network
+    environment:
+      POSTGRES_USER: affine
+      POSTGRES_DB: affine
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - affine-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'affine', '-d', 'affine']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  affine-redis:
+    image: redis:7
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  affine-storage:
+  affine-config:
+  affine-pgdata:

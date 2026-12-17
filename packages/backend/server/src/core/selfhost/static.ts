@@ -114,6 +114,12 @@ export class StaticFilesResolver implements OnModuleInit {
           ua: req.headers['user-agent'] ?? undefined,
         });
 
+      // the OAuth consent page must not be framed (clickjacking)
+      if (/\/oauth\/authorize\/?$/i.test(req.path)) {
+        res.setHeader('X-Frame-Options', 'DENY');
+        res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
+      }
+
       return res.sendFile(
         join(
           staticPath,

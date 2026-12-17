@@ -1,0 +1,72 @@
+name: Deploy build
+
+# Builds the server and web apps and publishes them to the `deploy` branch,
+# which the host redeploys from. No container image is published.
+on:
+  push:
+    branches:
+      - canary
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-build
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: github.repository != 'toeverything/AFFiNE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BUILD_TYPE: canary
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: |
+          corepack enable
+          yarn install --immutable --mode=skip-build
+
+      - name: Take the native module from the base image
+        run: |
+          image=$(awk '/^FROM /{print $2}' .docker/litepod/Dockerfile)
+          id=$(docker create "$image")
+          docker cp "$id":/app/dist/server-native.x64.node packages/backend/native/
+          docker rm "$id"
+          cd packages/backend/native
+          cp server-native.x64.node server-native.arm64.node
+          cp server-native.x64.node server-native.armv7.node
+
+      - name: Build
+        run: |
+          (cd packages/frontend/templates && node build-edgeless.mjs && node build-stickers.mjs)
+          yarn affine bundle -p @affine/server
+          yarn affine @affine/web build
+          yarn affine @affine/mobile build
+
+      - name: Publish the deploy branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          out=$(mktemp -d)
+          mkdir -p "$out/static/mobile"
+          cp packages/backend/server/dist/main.js "$out/"
+          cp -r packages/frontend/apps/web/dist/. "$out/static/"
+          cp -r packages/frontend/apps/mobile/dist/. "$out/static/mobile/"
+          cp .docker/litepod/Dockerfile .docker/litepod/compose.yml "$out/"
+          find "$out" -name '*.map' -delete
+          cd "$out"
+          git init -q -b deploy
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q -m "build: $GITHUB_SHA"
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" deploy

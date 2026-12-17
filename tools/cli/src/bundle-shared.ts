@@ -56,6 +56,10 @@ export const DEFAULT_DEV_SERVER_CONFIG: RspackDevServerConfiguration = {
   },
   proxy: [
     {
+      context: '/.well-known/oauth-',
+      target: 'http://localhost:3010',
+    },
+    {
       context: '/api',
       target: 'http://localhost:3010',
     },

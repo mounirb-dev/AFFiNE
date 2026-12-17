@@ -9961,6 +9961,51 @@ export function useAFFiNEI18N(): {
       */
     ["com.affine.realtime.connection-error.timeout"](): string;
     /**
+      * `Server URL`
+      */
+    ["com.affine.integration.mcp-server.oauth.title"](): string;
+    /**
+      * `Add this URL to your MCP client. It opens a page to authorize access, no API key needed.`
+      */
+    ["com.affine.integration.mcp-server.oauth.description"](): string;
+    /**
+      * `Copy URL`
+      */
+    ["com.affine.integration.mcp-server.oauth.copy"](): string;
+    /**
+      * `URL copied`
+      */
+    ["com.affine.integration.mcp-server.oauth.copied"](): string;
+    /**
+      * `Authorize MCP access`
+      */
+    ["com.affine.mcp-oauth.title"](): string;
+    /**
+      * `{{client}} wants to access the workspace “{{workspace}}” with your account.`
+      */
+    ["com.affine.mcp-oauth.description"](options: Readonly<{
+        client: string;
+        workspace: string;
+    }>): string;
+    /**
+      * `You will be sent back to {{url}}`
+      */
+    ["com.affine.mcp-oauth.redirect"](options: {
+        readonly url: string;
+    }): string;
+    /**
+      * `Allow creating and editing documents`
+      */
+    ["com.affine.mcp-oauth.read-write"](): string;
+    /**
+      * `Allow`
+      */
+    ["com.affine.mcp-oauth.allow"](): string;
+    /**
+      * `Deny`
+      */
+    ["com.affine.mcp-oauth.deny"](): string;
+    /**
       * `An internal error occurred.`
       */
     ["error.INTERNAL_SERVER_ERROR"](): string;

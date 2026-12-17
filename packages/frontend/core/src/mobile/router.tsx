@@ -65,6 +65,13 @@ export const topLevelRoutes = [
           ),
       },
       {
+        path: '/oauth/authorize',
+        lazy: () =>
+          import(
+            /* webpackChunkName: "auth" */ '@affine/core/desktop/pages/auth/mcp-authorize'
+          ),
+      },
+      {
         path: '/oauth/login',
         lazy: () =>
           import(
