@@ -1,14 +1,16 @@
-# Deployed from the `deploy` branch, see .github/workflows/deploy-build.yml
-# Service names are prefixed so they cannot clash with other apps' services.
+# Paste this file into a Litepod Compose application (not a Git deploy): Litepod
+# then recreates the containers on redeploy and keeps the volumes, while Git
+# Compose deploys refuse to replace a service that has volumes.
+# The image is built from the `deploy` branch, see .github/workflows/deploy-build.yml
 services:
-  affine:
-    build: .
+  notas-web:
+    build: https://github.com/mounirb-dev/AFFiNE.git#deploy
     restart: unless-stopped
     expose:
       - '3010'
     environment:
-      REDIS_SERVER_HOST: affine-redis
-      DATABASE_URL: postgresql://affine@affine-postgres:5432/affine
+      REDIS_SERVER_HOST: notas-cache
+      DATABASE_URL: postgresql://affine@notas-db:5432/affine
       AFFINE_INDEXER_ENABLED: 'false'
       AFFINE_SERVER_EXTERNAL_URL: https://notas.servidor.dpdns.org
     # The host does not honour depends_on conditions, so this one container
@@ -19,8 +21,8 @@ services:
       - -c
       - |
         set -e
-        until node -e 'require("net").connect(5432,"affine-postgres").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1))'; do sleep 2; done
-        until node -e 'require("net").connect(6379,"affine-redis").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1))'; do sleep 2; done
+        until node -e 'require("net").connect(5432,"notas-db").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1))'; do sleep 2; done
+        until node -e 'require("net").connect(6379,"notas-cache").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1))'; do sleep 2; done
         [ -f /root/.affine/config/config.json ] || echo '{"copilot":{"enabled":true}}' > /root/.affine/config/config.json
         node ./scripts/self-host-predeploy.js
         exec node ./dist/main.js
@@ -28,10 +30,10 @@ services:
       - affine-storage:/root/.affine/storage
       - affine-config:/root/.affine/config
     depends_on:
-      - affine-postgres
-      - affine-redis
+      - notas-db
+      - notas-cache
 
-  affine-postgres:
+  notas-db:
     image: pgvector/pgvector:pg16
     restart: unless-stopped
     # no published ports: only reachable from this compose network
@@ -42,7 +44,7 @@ services:
     volumes:
       - affine-pgdata:/var/lib/postgresql/data
 
-  affine-redis:
+  notas-cache:
     image: redis:7
     restart: unless-stopped
 
