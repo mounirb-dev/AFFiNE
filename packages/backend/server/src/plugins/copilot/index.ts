@@ -80,6 +80,7 @@ export class CopilotApiModule {}
 @Module({
   imports: [
     PermissionModule,
+    DocStorageModule,
     CopilotKernelModule,
     CopilotFeatureModule,
     CopilotApiModule,
